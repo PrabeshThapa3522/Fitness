@@ -1,94 +1,140 @@
-import { Link } from "react-router-dom";
 import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { FaBars, FaTimes } from "react-icons/fa";
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navLinks = [
+    { name: "Home", to: "/" },
+    { name: "About Us", to: "/about" },
+    { name: "Classes", to: "/classes" },
+    { name: "Blog", to: "/blog" },
+    { name: "Contact Us", to: "/contact" },
+  ];
+
+  const navLinkClass = ({ isActive }) =>
+    `relative text-sm font-medium transition-colors duration-300
+    after:absolute after:left-0 after:-bottom-2 after:h-[2px]
+    after:bg-lime-400 after:transition-all after:duration-300
+    ${
+      isActive
+        ? "text-lime-400 after:w-full"
+        : "text-gray-300 hover:text-lime-400 after:w-0 hover:after:w-full"
+    }`;
+
+  const closeMenu = () => setMenuOpen(false);
+
+  const joinButtonClass =
+    "inline-block bg-lime-400 text-black px-8 py-3 rounded-lg text-sm font-extrabold tracking-wider hover:bg-lime-300 transition-all duration-300";
 
   return (
-    <nav className="bg-gray-900 text-white shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
-          
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <Link to="/" className="text-2xl font-bold">
-              PulseFitGym Sydney
-            </Link>
-          </div>
+    <motion.nav
+      initial={{ opacity: 0, y: -30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7 }}
+      className="absolute top-0 left-0 w-full z-50"
+    >
+      <div className="max-w-7xl mx-auto px-5 md:px-10 py-6 flex items-center justify-between">
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex space-x-8">
-            <Link to="/" className="hover:text-gray-200 transition">
-              Home
-            </Link>
-            <Link to="/about" className="hover:text-gray-200 transition">
-              About
-            </Link>
-            <Link to="/contact" className="hover:text-gray-200 transition">
-              Contact
-            </Link>
-          </div>
+        {/* Logo */}
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="flex flex-col leading-none"
+        >
+          <span className="text-3xl font-black tracking-wider text-white">
+            GYM<span className="text-lime-400">PRO</span>
+          </span>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="focus:outline-none"
+          <span className="text-[10px] tracking-[0.4em] text-lime-400 font-bold mt-1">
+            FITNESS CENTER
+          </span>
+        </Link>
+
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center gap-8">
+          {navLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === "/"}
+              className={navLinkClass}
             >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                {isOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
-            </button>
-          </div>
+              {link.name}
+            </NavLink>
+          ))}
+
+          <motion.div
+            whileHover={{
+              scale: 1.05,
+              boxShadow: "0 0 20px rgba(163,230,53,0.35)",
+            }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Link to="/membership" className={joinButtonClass}>
+              JOIN NOW
+            </Link>
+          </motion.div>
         </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="md:hidden text-white text-2xl hover:text-lime-400 transition-colors duration-300"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+        >
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden px-2 pt-2 pb-3 space-y-1 bg-blue-600">
-          <Link
-            to="/"
-            className="block px-3 py-2 rounded hover:bg-blue-500 transition"
-            onClick={() => setIsOpen(false)}
+      {/* Mobile Navigation */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-navigation"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3 }}
+            className="md:hidden bg-[#101010]/95 backdrop-blur-xl border-t border-white/10 overflow-hidden"
           >
-            Home
-          </Link>
-          <Link
-            to="/about"
-            className="block px-3 py-2 rounded hover:bg-blue-500 transition"
-            onClick={() => setIsOpen(false)}
-          >
-            About
-          </Link>
-          <Link
-            to="/contact"
-            className="block px-3 py-2 rounded hover:bg-blue-500 transition"
-            onClick={() => setIsOpen(false)}
-          >
-            Contact
-          </Link>
-        </div>
-      )}
-    </nav>
+            <div className="flex flex-col items-center gap-6 py-8">
+
+              {navLinks.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === "/"}
+                  onClick={closeMenu}
+                  className={({ isActive }) =>
+                    `text-sm font-semibold transition-colors duration-300 ${
+                      isActive
+                        ? "text-lime-400"
+                        : "text-gray-300 hover:text-lime-400"
+                    }`
+                  }
+                >
+                  {link.name}
+                </NavLink>
+              ))}
+
+              <Link
+                to="/membership"
+                onClick={closeMenu}
+                className={joinButtonClass}
+              >
+                JOIN NOW
+              </Link>
+
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.nav>
   );
 };
 
